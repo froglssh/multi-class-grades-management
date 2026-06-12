@@ -433,7 +433,7 @@
     <h4>4. 其他</h4>
     <ul>
       <li>「刪除欄位」模式可移除欄位，欄位名稱與配分隨時可改；總配分非 100% 時會以紅色提醒。</li>
-      <li>批次貼上：從 Excel 複製一整欄成績，貼到指定欄位。</li>
+      <li>批次貼上：可一次勾選多個欄位，直接貼上從 Excel 複製的多欄成績資料。</li>
       <li>所有學年學期資料自動儲存於瀏覽器；可勾選指定班級下載 Excel，也可下載 JSON 備份並還原回系統。</li>
     </ul>
   </div>
@@ -445,6 +445,7 @@
   <button class="tab" data-panel="p-score" onclick="openTab(this)">成績管理</button>
   <button class="tab" data-panel="p-stats" onclick="openTab(this)">統計分析</button>
   <button class="tab" data-panel="p-export" onclick="openTab(this)">匯出資料</button>
+  <button class="tab" data-panel="p-demo" onclick="openTab(this)">成績示範</button>
 </div>
 
 <!-- ════ 匯入 ════ -->
@@ -686,6 +687,12 @@
     <!-- 單一班級 -->
     <div id="st-single" class="stat-panel active">
       <div class="row" style="align-items:center; margin-bottom:14px;">
+        <div><label>學年</label>
+          <select id="statYearSelect" onchange="fillStatSemSelect(); fillStatClassSelect(); renderSingleStats()" style="min-width:130px"></select>
+        </div>
+        <div><label>學期</label>
+          <select id="statSemSelect" onchange="fillStatClassSelect(); renderSingleStats()" style="min-width:130px"></select>
+        </div>
         <div><label>班級</label>
           <select id="statClassSelect" onchange="renderSingleStats()" style="min-width:220px"></select>
         </div>
@@ -704,7 +711,13 @@
 
     <!-- 多班級比較 -->
     <div id="st-compare" class="stat-panel">
-      <div class="row" style="align-items:flex-start; margin-bottom:8px;">
+      <div class="row" style="align-items:flex-end; margin-bottom:8px;">
+        <div><label>學年</label>
+          <select id="cmpYearSelect" onchange="fillCmpSemSelect(); initCompare()" style="min-width:130px"></select>
+        </div>
+        <div><label>學期</label>
+          <select id="cmpSemSelect" onchange="initCompare()" style="min-width:130px"></select>
+        </div>
         <div style="flex:1; min-width:240px;">
           <label>選擇要比較的班級</label>
           <div class="chk-grid" id="cmpClassChecks"></div>
@@ -721,12 +734,25 @@
     <!-- 長期追蹤 -->
     <div id="st-track" class="stat-panel">
       <div class="row" style="align-items:flex-end; margin-bottom:8px;">
-        <div><label>追蹤對象（班級名稱）</label>
-          <select id="trackClassSelect" style="min-width:180px"></select>
+        <div><label>學年篩選</label>
+          <select id="trackYearSelect" onchange="fillTrackSemSelect(); renderTrackClassChecks()" style="min-width:130px"></select>
+        </div>
+        <div><label>學期篩選</label>
+          <select id="trackSemSelect" onchange="renderTrackClassChecks()" style="min-width:130px"></select>
+        </div>
+        <div style="align-self:flex-end; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="ghost small" onclick="trackCheckVisible(true)">全選目前範圍</button>
+          <button class="ghost small" onclick="trackCheckVisible(false)">清除目前範圍</button>
+        </div>
+      </div>
+      <div class="row" style="align-items:flex-start; margin-bottom:8px;">
+        <div style="flex:1; min-width:240px;">
+          <label>選擇要追蹤的班級</label>
+          <div class="chk-grid" id="trackClassChecks" style="max-height:180px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:10px;"></div>
         </div>
         <div><button onclick="renderTrack()">產生長期分析</button></div>
       </div>
-      <p class="hint">同一個班級名稱（如「301」）在不同學年／學期若都有匯入資料，可在此追蹤其學期成績平均、及格率等指標隨時間的變化趨勢。</p>
+      <p class="hint">先勾選你要視為同一個班級沿革的班級資料。系統會先檢查各班學生姓名是否一致；若差異過大，會提醒你可能選錯班級。</p>
       <div id="trackResult"></div>
     </div>
   </div>
@@ -759,6 +785,54 @@
       <div><button class="ghost small" onclick="copyTSV()">📋 複製此表</button></div>
     </div>
     <textarea class="out" id="tsvOut" rows="14" readonly></textarea>
+  </div>
+</div>
+
+<!-- ════ 成績示範 ════ -->
+<div id="p-demo" class="panel">
+  <div class="card">
+    <h2>成績示範</h2>
+    <p class="hint">內建 2 個學年、4 個學期、共 11 份示範班級成績檔。可勾選單一班級，也可整個學年或整個學期匯入，方便練習匯入、配分、統計分析與長期追蹤。</p>
+    <div class="stat-grid" style="margin-bottom:14px;">
+      <div class="stat"><div class="k">示範資料量</div><div class="v" id="demoDataCount">11 班</div></div>
+      <div class="stat"><div class="k">固定欄位</div><div class="v">3+2+1</div></div>
+      <div class="stat"><div class="k">預設配分</div><div class="v">30/20/20/30</div></div>
+      <div class="stat"><div class="k">建議練習</div><div class="v">匯入/統計/追蹤</div></div>
+    </div>
+    <div class="load-filter-row">
+      <div>
+        <label>學年篩選</label>
+        <select id="demoYearFilter" onchange="renderDemoList()">
+          <option value="">全部學年</option>
+        </select>
+      </div>
+      <div>
+        <label>學期篩選</label>
+        <select id="demoSemFilter" onchange="renderDemoList()">
+          <option value="">全部學期</option>
+          <option value="1">第一學期</option>
+          <option value="2">第二學期</option>
+        </select>
+      </div>
+      <div style="align-self:flex-end; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="ghost small" onclick="demoCheckRange('year',true)">全選目前學年</button>
+        <button class="ghost small" onclick="demoCheckRange('term',true)">全選目前學期</button>
+        <button class="ghost small" onclick="demoCheckAll(false)">清除勾選</button>
+      </div>
+    </div>
+    <div id="demoList" class="load-grid"></div>
+    <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <button onclick="importDemoSelected()" id="btnImportDemo">▶ 匯入勾選的示範班級</button>
+      <span id="demoCount" style="font-size:13px; color:var(--ink-soft);"></span>
+    </div>
+    <div class="avgpanel open" style="margin-top:16px;">
+      <b style="color:var(--amber)">示範操作建議</b>
+      <div class="src-list" style="margin-top:6px; line-height:1.7;">
+        113 學年的 201 班會在 114 學年升為 301 班，成績平均隨學期穩定上升，適合示範長期追蹤。
+        113 學年的 202 班會在 114 學年升為 302 班，成績逐步下滑，適合示範預警與比較。
+        203、204、305 班則帶有較隨機的起伏，可用來練習多班級比較與成績分布觀察。
+      </div>
+    </div>
   </div>
 </div>
 
@@ -954,6 +1028,7 @@ let curKey = null;
 let selectMode = false, editMode = false;
 let parsedWB = null;       // 暫存解析中的活頁簿
 let parsedSheets = [];     // [{sheetName, detected, students, columns, scores, hasScores}]
+let demoClasses = {};
 let distChart = null;
 let saveTimer = null;
 
@@ -987,6 +1062,7 @@ function sortColumns(c){
 const uid = () => 'c' + Math.random().toString(36).slice(2,9);
 const sid = st => st.seat + '_' + st.name;
 const cur = () => classes[curKey] || null;
+const DEMO_SUBJECT = '示範';
 
 /* ═══════════════════ 通用 UI ═══════════════════ */
 function toast(msg){
@@ -1003,6 +1079,7 @@ function openTab(btn){
   if(btn.dataset.panel==='p-class') { renderClassPanel(); refreshClassMgrPicker(); }
   if(btn.dataset.panel==='p-stats') renderStats();
   if(btn.dataset.panel==='p-export'){ renderTSV(); fillStoreSummaryTag(); }
+  if(btn.dataset.panel==='p-demo') renderDemoPage();
 }
 function refreshClassSelect(){
   ['globalClassSelect','scoreClassSelect'].forEach(id=>{
@@ -1377,6 +1454,230 @@ function clearImportPreview(){
   if(sheetList) sheetList.innerHTML = '';
   if(actions) actions.style.display = 'none';
   toast('已清除本次 Excel 匯入預覽，不影響已匯入班級資料');
+}
+
+/* ═══════════════════ 成績示範 ═══════════════════ */
+function hashSeed(text){
+  let h = 2166136261;
+  for(const ch of String(text)){
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function makeRand(seedText){
+  let seed = hashSeed(seedText) || 1;
+  return ()=>{
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+function demoColumns(){
+  return [
+    {id:uid(), name:'1', group:'日常考查', weight:10, type:'manual', sources:[], avgMode:'all'},
+    {id:uid(), name:'2', group:'日常考查', weight:10, type:'manual', sources:[], avgMode:'all'},
+    {id:uid(), name:'3', group:'日常考查', weight:10, type:'manual', sources:[], avgMode:'all'},
+    {id:uid(), name:'期中考1', group:'期中考', weight:20, type:'manual', sources:[], avgMode:'all'},
+    {id:uid(), name:'期中考2', group:'期中考', weight:20, type:'manual', sources:[], avgMode:'all'},
+    {id:uid(), name:'期末考', group:'期末考', weight:30, type:'manual', sources:[], avgMode:'all'}
+  ];
+}
+function clampScore(v){ return Math.max(0, Math.min(100, Math.round(v))); }
+function demoRoster(seedKey){
+  const rand = makeRand(`roster-${seedKey}`);
+  const surnames = ['王','李','張','林','陳','黃','吳','劉','蔡','楊','許','鄭','謝','洪','邱','曾','賴','周','葉','蘇','莊','呂','江','何'];
+  const names = ['宇翔','品妍','承翰','芷晴','宥廷','語涵','柏睿','家妤','冠廷','柔安','思妤','奕辰','詠晴','子恩','宥蓁','靖恩','昀庭','昱廷','嘉恩','承恩','沛蓉','柏安','若涵','彥廷','品蓁','宸宇','佳穎','予晴','宥安','芯妤','冠妤','書維','郁晴','子晴'];
+  const total = 26 + Math.floor(rand()*6);
+  const students = [];
+  for(let i=0;i<total;i++){
+    const seat = String(i+1).padStart(2,'0');
+    const gender = rand()>.48 ? '女' : '男';
+    const surname = surnames[Math.floor(rand()*surnames.length)];
+    const given = names[(i + Math.floor(rand()*names.length)) % names.length];
+    students.push({seat, gender, name:`${surname}${given}`});
+  }
+  return students;
+}
+function demoBlueprints(){
+  return [
+    {year:'113', semester:'1', className:'201', trackSeed:'201-301', trend:'up', step:0},
+    {year:'113', semester:'1', className:'202', trackSeed:'202-302', trend:'down', step:0},
+    {year:'113', semester:'1', className:'203', trackSeed:'203', trend:'mix', step:0},
+    {year:'113', semester:'2', className:'201', trackSeed:'201-301', trend:'up', step:1},
+    {year:'113', semester:'2', className:'202', trackSeed:'202-302', trend:'down', step:1},
+    {year:'113', semester:'2', className:'204', trackSeed:'204', trend:'mix', step:0},
+    {year:'114', semester:'1', className:'301', trackSeed:'201-301', trend:'up', step:2},
+    {year:'114', semester:'1', className:'302', trackSeed:'202-302', trend:'down', step:2},
+    {year:'114', semester:'2', className:'301', trackSeed:'201-301', trend:'up', step:3},
+    {year:'114', semester:'2', className:'302', trackSeed:'202-302', trend:'down', step:3},
+    {year:'114', semester:'2', className:'305', trackSeed:'305', trend:'mix', step:0}
+  ];
+}
+function demoTargetMean(info){
+  if(info.trend==='up') return 62 + info.step * 5;
+  if(info.trend==='down') return 80 - info.step * 5;
+  return 66 + (info.step%2===0 ? -2 : 3);
+}
+function buildDemoClass(info){
+  const rand = makeRand(`${info.year}-${info.semester}-${info.className}`);
+  const columns = demoColumns();
+  const students = demoRoster(info.trackSeed || info.className);
+  const scores = {};
+  const adjustments = {};
+  const target = demoTargetMean(info);
+  students.forEach((st, idx)=>{
+    const ability = target + (idx%7 - 3) * 1.6 + (rand()-.5)*14;
+    const rec = {};
+    columns.forEach((col, ci)=>{
+      const bias = ci < 3 ? 2 : (ci < 5 ? 0 : -1);
+      const noise = ci < 3 ? 8 : 10;
+      rec[col.id] = clampScore(ability + bias + (rand()-.5)*noise*2);
+    });
+    scores[sid(st)] = rec;
+    const adjRand = rand();
+    adjustments[sid(st)] = adjRand>.9 ? 2 : (adjRand<.08 ? -1 : 0);
+  });
+  return {
+    key:`${info.year}-${info.semester}-${info.className}-${DEMO_SUBJECT}`,
+    className: info.className,
+    schoolYear: info.year,
+    semester: info.semester,
+    subject: DEMO_SUBJECT,
+    students,
+    columns,
+    scores,
+    adjustments,
+    trend: info.trend,
+    note: info.trend==='up' ? '班級平均逐期上升，適合練習長期追蹤。'
+      : info.trend==='down' ? '班級平均逐期下降，適合示範預警與比較。'
+      : '班級表現隨機波動，適合觀察分布與多班級比較。'
+  };
+}
+function buildDemoClasses(){
+  const next = {};
+  demoBlueprints().forEach(info=>{
+    const demo = buildDemoClass(info);
+    next[demo.key] = demo;
+  });
+  return next;
+}
+function renderDemoPage(){
+  if(!Object.keys(demoClasses).length) demoClasses = buildDemoClasses();
+  const countEl = document.getElementById('demoDataCount');
+  if(countEl) countEl.textContent = `${Object.keys(demoClasses).length} 班`;
+  const yearSel = document.getElementById('demoYearFilter');
+  if(yearSel && !yearSel.options.length){
+    const years = [...new Set(Object.values(demoClasses).map(c=>c.schoolYear))].sort((a,b)=>+b-+a);
+    yearSel.innerHTML = '<option value="">全部學年</option>' + years.map(y=>`<option value="${y}">${y} 學年</option>`).join('');
+  }
+  renderDemoList();
+}
+function filteredDemoKeys(){
+  const year = document.getElementById('demoYearFilter')?.value || '';
+  const sem = document.getElementById('demoSemFilter')?.value || '';
+  return Object.keys(demoClasses).filter(k=>{
+    const c = demoClasses[k];
+    return (!year || c.schoolYear===year) && (!sem || c.semester===sem);
+  }).sort((a,b)=>{
+    const ca=demoClasses[a], cb=demoClasses[b];
+    return (+cb.schoolYear)-(+ca.schoolYear) || (+cb.semester)-(+ca.semester) || ca.className.localeCompare(cb.className);
+  });
+}
+function renderDemoList(){
+  const box = document.getElementById('demoList');
+  if(!box) return;
+  const keys = filteredDemoKeys();
+  if(!keys.length){
+    box.innerHTML = '<div class="empty">此篩選條件下沒有示範班級</div>';
+    updateDemoCount();
+    return;
+  }
+  const groups = {};
+  keys.forEach(k=>{
+    const c = demoClasses[k];
+    const g = `${c.schoolYear}-${c.semester}`;
+    (groups[g]=groups[g]||[]).push(k);
+  });
+  box.innerHTML = Object.keys(groups).sort((a,b)=>{
+    const [ay,as]=a.split('-'), [by,bs]=b.split('-');
+    return (+by)-(+ay) || (+bs)-(+as);
+  }).map(g=>{
+    const [yr,sem] = g.split('-');
+    const ks = groups[g];
+    return `<div class="load-term-group">
+      <div class="load-term-hdr">
+        <div>
+          <div class="term-label">${yr}學年 第${sem}學期</div>
+          <div class="term-count">${ks.length} 個示範班級</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button onclick="demoCheckTerm('${g}',true)">全選</button>
+          <button onclick="demoCheckTerm('${g}',false)">清除</button>
+        </div>
+      </div>
+      <div class="load-class-list">
+        ${ks.map(k=>{
+          const c=demoClasses[k];
+          return `<div class="load-class-item">
+            <input type="checkbox" class="demo-cls-chk" value="${k}" data-year="${c.schoolYear}" data-term="${c.schoolYear}-${c.semester}" checked onchange="updateDemoCount()">
+            <div class="load-class-info">
+              <div class="load-class-name">${c.className}<span style="color:var(--ink-soft);font-weight:400"> ・ ${c.subject}</span></div>
+              <div class="load-class-meta">${c.students.length} 位學生 ・ 6 個欄位 ・ ${c.note}</div>
+            </div>
+            <div class="load-class-item-actions">
+              <span class="load-class-badge badge-active">${c.trend==='up'?'持續進步':c.trend==='down'?'持續退步':'隨機起伏'}</span>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  updateDemoCount();
+}
+function demoCheckTerm(term, checked){
+  document.querySelectorAll('.demo-cls-chk').forEach(cb=>{
+    if(cb.dataset.term===term) cb.checked = checked;
+  });
+  updateDemoCount();
+}
+function demoCheckRange(mode, checked){
+  const year = document.getElementById('demoYearFilter')?.value || '';
+  const sem = document.getElementById('demoSemFilter')?.value || '';
+  document.querySelectorAll('.demo-cls-chk').forEach(cb=>{
+    if(mode==='year' && year && cb.dataset.year===year) cb.checked = checked;
+    if(mode==='term' && year && sem && cb.dataset.term===`${year}-${sem}`) cb.checked = checked;
+  });
+  updateDemoCount();
+}
+function demoCheckAll(checked){
+  document.querySelectorAll('.demo-cls-chk').forEach(cb=>{ cb.checked = checked; });
+  updateDemoCount();
+}
+function updateDemoCount(){
+  const n = document.querySelectorAll('.demo-cls-chk:checked').length;
+  const el = document.getElementById('demoCount');
+  if(el) el.textContent = n ? `已勾選 ${n} 個示範班級` : '';
+  const btn = document.getElementById('btnImportDemo');
+  if(btn) btn.disabled = !n;
+}
+function importDemoSelected(){
+  const keys = [...document.querySelectorAll('.demo-cls-chk:checked')].map(cb=>cb.value).filter(k=>demoClasses[k]);
+  if(!keys.length){ toast('請先勾選要匯入的示範班級'); return; }
+  keys.forEach(k=>{
+    const d = demoClasses[k];
+    classes[d.key] = {
+      className:d.className, schoolYear:d.schoolYear, semester:d.semester, subject:d.subject,
+      students: JSON.parse(JSON.stringify(d.students)),
+      columns: JSON.parse(JSON.stringify(d.columns)),
+      scores: JSON.parse(JSON.stringify(d.scores)),
+      adjustments: JSON.parse(JSON.stringify(d.adjustments))
+    };
+  });
+  curKey = demoClasses[keys[0]].key;
+  refreshClassSelect(); refreshClassPicker(); refreshClassMgrPicker();
+  renderTable(); renderStats(); renderTSV(); renderClassPanel(); saveAll();
+  document.querySelector('[data-panel="p-score"]')?.click();
+  toast(`已匯入 ${keys.length} 個示範班級，可直接開始操作`);
 }
 
 /* 模板統一：合併儲存格標籤在部分分頁遺失時，個別解析可能漏掉欄位。
@@ -2609,22 +2910,61 @@ function openStatTab(btn){
 }
 // 進入統計分頁的進入點（沿用舊呼叫名 renderStats）
 function renderStats(){
+  fillStatYearSelect();
+  fillStatSemSelect();
   fillStatClassSelect();
   const active = document.querySelector('.stab.active');
   if(active) openStatTab(active);
   else renderSingleStats();
+}
+function fillYearOptions(selId, includeAll=false){
+  const sel = document.getElementById(selId);
+  if(!sel) return;
+  const prev = sel.value;
+  const years = [...new Set(orderedClassKeys().map(k=>classes[k].schoolYear))];
+  sel.innerHTML = (includeAll ? '<option value="">全部學年</option>' : '') +
+    years.map(y=>`<option value="${htmlEsc(y)}">${htmlEsc(y)} 學年</option>`).join('');
+  const preferred = (prev && years.includes(prev)) ? prev : (curKey && classes[curKey] ? classes[curKey].schoolYear : years[0]);
+  sel.value = preferred || (includeAll ? '' : '');
+}
+function fillSemOptions(selId, yearValue, includeAll=false){
+  const sel = document.getElementById(selId);
+  if(!sel) return;
+  const prev = sel.value;
+  const keys = orderedClassKeys().filter(k=>!yearValue || classes[k].schoolYear===yearValue);
+  const sems = [...new Set(keys.map(k=>classes[k].semester))];
+  sel.innerHTML = (includeAll ? '<option value="">全部學期</option>' : '') +
+    sems.map(s=>`<option value="${htmlEsc(s)}">第 ${htmlEsc(s)} 學期</option>`).join('');
+  const preferred = (prev && sems.includes(prev)) ? prev : (curKey && classes[curKey] && (!yearValue || classes[curKey].schoolYear===yearValue) ? classes[curKey].semester : sems[0]);
+  sel.value = preferred || (includeAll ? '' : '');
+}
+function statFilteredKeys(year, sem){
+  return orderedClassKeys().filter(k=>{
+    const c = classes[k];
+    return (!year || c.schoolYear===year) && (!sem || c.semester===sem);
+  });
+}
+function fillStatYearSelect(){
+  fillYearOptions('statYearSelect');
+}
+function fillStatSemSelect(){
+  const year = document.getElementById('statYearSelect')?.value || '';
+  fillSemOptions('statSemSelect', year);
 }
 function fillStatClassSelect(){
   const sel = document.getElementById('statClassSelect');
   if(!sel) return;
   const prev = sel.value || curKey;
   sel.innerHTML='';
-  Object.keys(classes).sort().forEach(k=>{
+  const year = document.getElementById('statYearSelect')?.value || '';
+  const sem = document.getElementById('statSemSelect')?.value || '';
+  statFilteredKeys(year, sem).forEach(k=>{
     const c=classes[k]; const o=document.createElement('option');
-    o.value=k; o.textContent=`${c.className}（${c.schoolYear}-${c.semester}${c.subject?'・'+c.subject:''}）`;
+    o.value=k; o.textContent=`${c.className}${c.subject?'（'+c.subject+'）':''}`;
     sel.appendChild(o);
   });
-  sel.value = (prev && classes[prev])? prev : (curKey||Object.keys(classes)[0]||'');
+  const keys = [...sel.options].map(o=>o.value);
+  sel.value = (prev && keys.includes(prev)) ? prev : ((curKey && keys.includes(curKey)) ? curKey : (keys[0] || ''));
 }
 
 /* ═══════════════════ 單一班級統計 ═══════════════════ */
@@ -2693,15 +3033,21 @@ function renderSingleStats(){
 /* ═══════════════════ 多班級比較 ═══════════════════ */
 let cmpChart = null;
 function sameTermClasses(){
-  // 依學年-學期分組，回傳目前選定班級所屬學年學期的所有班級
-  const ref = classes[document.getElementById('statClassSelect').value] || cur() || Object.values(classes)[0];
-  if(!ref) return [];
-  return Object.entries(classes)
-    .filter(([k,c])=>c.schoolYear===ref.schoolYear && c.semester===ref.semester)
-    .map(([k,c])=>({key:k,c}));
+  const year = document.getElementById('cmpYearSelect')?.value || '';
+  const sem = document.getElementById('cmpSemSelect')?.value || '';
+  return statFilteredKeys(year, sem).map(key=>({key, c:classes[key]}));
+}
+function fillCmpYearSelect(){
+  fillYearOptions('cmpYearSelect');
+}
+function fillCmpSemSelect(){
+  const year = document.getElementById('cmpYearSelect')?.value || '';
+  fillSemOptions('cmpSemSelect', year);
 }
 function initCompare(){
   const box = document.getElementById('cmpClassChecks');
+  fillCmpYearSelect();
+  fillCmpSemSelect();
   const list = sameTermClasses();
   if(!list.length){ box.innerHTML='<span class="hint">尚無班級資料</span>'; document.getElementById('cmpResult').innerHTML=''; return; }
   box.innerHTML = list.map(({key,c})=>`<label><input type="checkbox" value="${key}" checked> ${c.className}</label>`).join('');
@@ -2814,29 +3160,84 @@ function renderCompare(){
 
 /* ═══════════════════ 長期追蹤 ═══════════════════ */
 let trackChart = null;
+let selectedTrackClassKeys = new Set();
 function initTrack(){
-  const sel = document.getElementById('trackClassSelect');
-  const names = [...new Set(Object.values(classes).map(c=>c.className))].sort();
-  sel.innerHTML = names.map(n=>`<option value="${n}">${n}</option>`).join('');
-  renderTrack();
+  fillYearOptions('trackYearSelect', true);
+  fillTrackSemSelect();
+  renderTrackClassChecks();
+  document.getElementById('trackResult').innerHTML = '';
+}
+function fillTrackSemSelect(){
+  const year = document.getElementById('trackYearSelect')?.value || '';
+  fillSemOptions('trackSemSelect', year, true);
+}
+function renderTrackClassChecks(){
+  const box = document.getElementById('trackClassChecks');
+  if(!box) return;
+  const year = document.getElementById('trackYearSelect')?.value || '';
+  const sem = document.getElementById('trackSemSelect')?.value || '';
+  const keys = statFilteredKeys(year, sem);
+  if(!keys.length){
+    box.innerHTML = '<span class="hint">此範圍尚無班級資料</span>';
+    return;
+  }
+  box.innerHTML = keys.map(k=>{
+    const c = classes[k];
+    return `<label><input type="checkbox" class="track-class-chk" value="${k}" ${selectedTrackClassKeys.has(k)?'checked':''} onchange="toggleTrackClassSelection(this)"> ${c.schoolYear}-${c.semester} ${c.className}${c.subject?'・'+c.subject:''}</label>`;
+  }).join('');
+}
+function toggleTrackClassSelection(input){
+  if(!input?.value) return;
+  if(input.checked) selectedTrackClassKeys.add(input.value);
+  else selectedTrackClassKeys.delete(input.value);
+}
+function trackCheckVisible(checked){
+  document.querySelectorAll('.track-class-chk').forEach(cb=>{
+    cb.checked = checked;
+    toggleTrackClassSelection(cb);
+  });
+}
+function selectedTrackKeys(){
+  selectedTrackClassKeys = new Set([...selectedTrackClassKeys].filter(k=>classes[k]));
+  return [...selectedTrackClassKeys];
+}
+function compareStudentNames(base, other){
+  const baseNames = new Set(base.students.map(s=>s.name));
+  const otherNames = new Set(other.students.map(s=>s.name));
+  let overlap = 0;
+  baseNames.forEach(name=>{ if(otherNames.has(name)) overlap++; });
+  const union = new Set([...baseNames, ...otherNames]).size || 1;
+  return {
+    overlap,
+    baseCount: baseNames.size,
+    otherCount: otherNames.size,
+    ratio: overlap / union,
+    exact: overlap === baseNames.size && overlap === otherNames.size
+  };
 }
 function renderTrack(){
-  const name = document.getElementById('trackClassSelect').value;
   const out = document.getElementById('trackResult');
-  if(!name){ out.innerHTML='<div class="empty">尚無資料</div>'; return; }
-  // 找出所有同名班級，依學年學期排序
-  const insts = Object.entries(classes).filter(([k,c])=>c.className===name)
-    .map(([k,c])=>({key:k,c, ord: +c.schoolYear*10 + +c.semester,
-                    label:`${c.schoolYear}-${c.semester}${c.subject?'·'+c.subject:''}`}))
-    .sort((a,b)=>a.ord-b.ord);
-  if(insts.length<1){ out.innerHTML='<div class="empty">查無資料</div>'; return; }
-  if(insts.length===1){
-    out.innerHTML = `<div class="empty">「${name}」目前只有一個學期（${insts[0].label}）的資料，匯入其他學年／學期後即可進行跨期追蹤比較。</div>`;
+  const keys = selectedTrackKeys();
+  if(keys.length < 2){
+    out.innerHTML = '<div class="empty">請至少勾選 2 個班級進行長期追蹤</div>';
     if(trackChart){trackChart.destroy(); trackChart=null;}
-    // 仍顯示單期摘要
+    return;
+  }
+  const insts = keys.map(k=>({key:k,c:classes[k], ord:+classes[k].schoolYear*10 + +classes[k].semester,
+    label:`${classes[k].schoolYear}-${classes[k].semester} ${classes[k].className}${classes[k].subject?'·'+classes[k].subject:''}`}))
+    .sort((a,b)=>a.ord-b.ord);
+  const base = insts[0].c;
+  const mismatches = insts.slice(1).map(it=>({it, cmp:compareStudentNames(base, it.c)})).filter(x=>!x.cmp.exact);
+  if(mismatches.length){
+    out.innerHTML = `<div class="empty">所選班級的學生姓名不完全一致，可能選錯班級。請重新選取同一批學生延續升班的班級後再分析。</div>
+      <div style="overflow:auto; margin-top:10px;"><table class="stat-table"><thead><tr><th>班級</th><th>相同姓名數</th><th>基準班學生數</th><th>比對班學生數</th><th>重疊率</th></tr></thead><tbody>
+      ${mismatches.map(({it,cmp})=>`<tr><td>${it.label}</td><td>${cmp.overlap}</td><td>${cmp.baseCount}</td><td>${cmp.otherCount}</td><td class="bad">${(cmp.ratio*100).toFixed(1)}%</td></tr>`).join('')}
+      </tbody></table></div>`;
+    if(trackChart){trackChart.destroy(); trackChart=null;}
+    return;
   }
   const rows = insts.map(it=>({it, d:describe(semesterScores(it.c))}));
-  let html = `<h3 style="color:var(--green-deep); margin:6px 0 4px;">${name} 各學期學期成績追蹤</h3>`;
+  let html = `<h3 style="color:var(--green-deep); margin:6px 0 4px;">指定班級長期追蹤</h3>`;
   html += `<div style="overflow:auto"><table class="stat-table"><thead><tr>
     <th>學年-學期</th><th>人數</th><th>平均</th><th>中位數</th><th>標準差</th><th>最高</th><th>最低</th><th>及格率</th><th>不及格</th><th>較前期</th>
     </tr></thead><tbody>`;
@@ -2865,7 +3266,7 @@ function renderTrack(){
           {label:'及格率(%)', data:rows.map(r=>r.d.n?+r.d.passRate.toFixed(1):null), borderColor:'#B97D14', backgroundColor:'#B97D14', tension:.25, yAxisID:'y1'}
         ]},
       options:{responsive:true, maintainAspectRatio:false,
-        plugins:{title:{display:true, text:`${name} 跨學期趨勢`}},
+        plugins:{title:{display:true, text:`指定班級跨學期趨勢`}},
         scales:{y:{beginAtZero:true,max:100,position:'left',title:{display:true,text:'平均分'}},
                 y1:{beginAtZero:true,max:100,position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'及格率(%)'}}}}
     });
