@@ -254,25 +254,39 @@
   table.stat-table td.bad{color:var(--red); font-weight:700;}
   table.stat-table tfoot td{background:var(--paper); font-weight:700; border-top:2px solid var(--line-strong);}
 
-  /* 班級三層選取器 */
-  .class-picker{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:4px;}
-  .cp-row{display:flex; align-items:flex-start; gap:10px; padding:4px 0; min-height:34px;}
-  .cp-row + .cp-row{border-top:1px solid var(--line);}
-  .cp-term-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; padding:4px 0; min-height:34px;}
-  .cp-term-row + .cp-row{border-top:1px solid var(--line);}
-  .cp-field{display:flex; align-items:flex-start; gap:10px; min-width:0;}
-  .cp-label{font-size:12.5px; font-weight:700; color:var(--ink-soft); min-width:38px; padding-top:5px; flex-shrink:0;}
-  .cp-pills{display:flex; flex-wrap:wrap; gap:5px; flex:1;}
+  /* 班級精簡選取列（支援多學年／多班級） */
+  .class-picker{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:6px;}
+  .cp-bar{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .cp-ctrl{display:flex; align-items:center; gap:6px;}
+  .cp-label{font-size:12.5px; font-weight:700; color:var(--ink-soft); white-space:nowrap;}
+  .cp-bar select{font-size:13.5px; font-weight:600; padding:6px 10px; border-radius:8px; border:1.5px solid var(--line-strong); background:#fff; color:var(--ink); min-height:34px;}
+  .cp-bar select.cp-cls-sel{min-width:190px; max-width:300px; border-color:var(--green); color:var(--green-deep); background:#F6FAF7;}
+  .cp-nav-group{display:flex; align-items:center; gap:4px;}
+  .cp-nav-btn{padding:5px 10px; min-height:34px; font-size:13px; border-radius:8px; background:#fff; color:var(--green-deep); border:1.5px solid var(--line-strong);}
+  .cp-nav-btn:hover:not(:disabled){border-color:var(--green); background:var(--green-tint); color:var(--green-deep);}
+  .cp-toggle-btn{margin-left:auto; padding:6px 12px; min-height:34px; font-size:13px; border-radius:8px; background:#fff; color:var(--ink-soft); border:1.5px solid var(--line-strong);}
+  .cp-toggle-btn:hover:not(:disabled), .cp-toggle-btn.open{border-color:var(--green); color:var(--green-deep); background:var(--green-tint);}
+  .cp-drawer{margin-top:10px; padding-top:10px; border-top:1px dashed var(--line-strong); display:none;}
+  .cp-drawer.open{display:block;}
+  .cp-drawer-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+  .cp-search{flex:1; min-width:180px; max-width:280px; font-size:13px !important; padding:5px 10px !important; border-radius:8px !important;}
+  .cp-pills{display:flex; flex-wrap:wrap; gap:6px; max-height:150px; overflow-y:auto; padding:2px 0;}
   .cp-pill{
-    font-size:13px; padding:4px 13px; border-radius:99px; cursor:pointer; font-weight:600;
+    font-size:13px; padding:4px 12px; border-radius:99px; cursor:pointer; font-weight:600;
     border:1.5px solid var(--line-strong); background:#fff; color:var(--ink-soft);
     transition:all .12s; white-space:nowrap; font-family:inherit;
   }
   .cp-pill:hover{border-color:var(--green); color:var(--green); background:var(--green-tint);}
   .cp-pill.selected{background:var(--green); color:#fff; border-color:var(--green-deep);}
   .cp-pill.dim{opacity:.38; pointer-events:none;}
-  .cp-empty{font-size:13px; color:var(--ink-soft); padding:4px 0; font-style:italic;}
-  @media (max-width:760px){ .cp-term-row{grid-template-columns:1fr;} }
+  .cp-empty{font-size:13px; color:var(--ink-soft); padding:6px 0 2px; font-style:italic;}
+  details.card-details{padding:14px 22px;}
+  details.card-details > summary{cursor:pointer; font-size:16px; font-weight:700; color:var(--green-deep); list-style:none; display:flex; align-items:center; gap:8px; user-select:none;}
+  details.card-details > summary::-webkit-details-marker{display:none;}
+  details.card-details > summary::before{content:'▸'; display:inline-block; transition:transform .15s; color:var(--green);}
+  details.card-details[open] > summary::before{transform:rotate(90deg);}
+  details.card-details[open] > summary{margin-bottom:14px;}
+  @media (max-width:760px){ .cp-toggle-btn{margin-left:0;} .cp-bar select.cp-cls-sel{min-width:150px; flex:1;} }
 
   /* 載入清單：加刪除按鈕 */
   .load-class-item-actions{display:flex; align-items:center; gap:6px;}
@@ -479,6 +493,9 @@
   .tb-group input.jump{width:70px; padding:5px 8px; font-size:13px;}
   .tb-group .mono{font-family:var(--mono); font-size:12.5px; min-width:40px; text-align:center;}
   button.blue{background:var(--blue);} button.blue:hover{background:#214A6D;}
+  button.btn-upload-primary{background:linear-gradient(135deg,#1F5B8C,#2D5F8A); color:#fff; font-size:15px; font-weight:800; padding:8px 16px; border-radius:9px; box-shadow:0 2px 8px rgba(45,95,138,.32); display:inline-flex; align-items:center; gap:7px; letter-spacing:.3px; transition:all .15s;}
+  button.btn-upload-primary:hover{background:linear-gradient(135deg,#17466D,#214A6D); transform:translateY(-1px); box-shadow:0 4px 10px rgba(45,95,138,.38);}
+  .tb-hot-badge{font-size:11px; font-weight:800; background:#F2C879; color:#1A3650; padding:1px 6px; border-radius:99px; line-height:1.4;}
   button.on{background:var(--green); color:#fff;}
   .statusbar{display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--ink-soft);
     background:var(--green-tint); border:1px solid #CFE3D7; border-radius:8px; padding:6px 12px; margin-bottom:10px;}
@@ -859,29 +876,34 @@
   <!-- ── 選取班級 ── -->
   <div class="card">
     <h2>選取班級 <span class="tag" id="classMgrSummary"></span></h2>
-    <p class="hint">選擇學年 → 學期 → 班級，即可編輯該班的學生名單。</p>
+    <p class="hint">先選學年與學期，再切換班級（或展開清單搜尋），即可編輯該班的學生名單。</p>
     <div class="class-picker" id="classPickerMgr">
-      <div class="cp-term-row">
-        <div class="cp-field">
-          <span class="cp-label">學年</span>
-          <div class="cp-pills" id="cmYearPills"></div>
+      <div class="cp-bar">
+        <div class="cp-ctrl"><span class="cp-label">學年</span><select id="cmYearSel" onchange="pickerSelectYear(this.value)"></select></div>
+        <div class="cp-ctrl"><span class="cp-label">學期</span><select id="cmSemSel" onchange="pickerSelectSem(this.value)"></select></div>
+        <div class="cp-ctrl cp-nav-group">
+          <span class="cp-label">班級</span>
+          <button type="button" class="cp-nav-btn" id="cmPrevBtn" onclick="pickerStepClass(-1)" title="上一班">◀</button>
+          <select id="cmClassSel" class="cp-cls-sel" onchange="pickerSelectClass(this.value)"></select>
+          <button type="button" class="cp-nav-btn" id="cmNextBtn" onclick="pickerStepClass(1)" title="下一班">▶</button>
         </div>
-        <div class="cp-field">
-          <span class="cp-label">學期</span>
-          <div class="cp-pills" id="cmSemPills"></div>
-        </div>
+        <button type="button" class="cp-toggle-btn" id="cmToggleBtn" onclick="pickerToggleDrawer('cm')">☰ 展開班級清單</button>
       </div>
-      <div class="cp-row">
-        <span class="cp-label">班級</span>
+      <div class="cp-empty" id="cmEmptyMsg" style="display:none">尚無班級資料</div>
+      <div class="cp-drawer" id="cmDrawer">
+        <div class="cp-drawer-head">
+          <input type="text" class="cp-search" id="cmSearch" placeholder="🔍 搜尋班級或科目…" oninput="pickerFilterClasses('cm', this.value)">
+          <span class="hint" style="margin:0" id="cmDrawerCount"></span>
+        </div>
         <div class="cp-pills" id="cmClassPills"></div>
       </div>
     </div>
   </div>
 
   <!-- ── 手動新增 ── -->
-  <div class="card">
-    <h2>手動新增班級</h2>
-    <div class="row">
+  <details class="card card-details" id="addClassManualDetails">
+    <summary>＋ 手動新增班級 <span class="hint" style="margin:0;font-weight:400">（點擊展開新增表單）</span></summary>
+    <div class="row" style="margin-bottom:0">
       <div><label>班級名稱</label><input type="text" id="newClassName" placeholder="例：301 生物"></div>
       <div><label>學年</label><input type="number" id="newYear" placeholder="例：114" style="width:90px"></div>
       <div><label>學期</label>
@@ -889,7 +911,7 @@
       </div>
       <div><button onclick="addClassManual()">新增班級</button></div>
     </div>
-  </div>
+  </details>
 
   <!-- ── 學生名單 ── -->
   <div class="card">
@@ -910,27 +932,32 @@
 
     <!-- 班級選取器 -->
     <div class="class-picker" id="classPicker">
-      <div class="cp-term-row">
-        <div class="cp-field">
-          <span class="cp-label">學年</span>
-          <div class="cp-pills" id="cpYearPills"></div>
+      <div class="cp-bar">
+        <div class="cp-ctrl"><span class="cp-label">學年</span><select id="cpYearSel" onchange="pickerSelectYear(this.value)"></select></div>
+        <div class="cp-ctrl"><span class="cp-label">學期</span><select id="cpSemSel" onchange="pickerSelectSem(this.value)"></select></div>
+        <div class="cp-ctrl cp-nav-group">
+          <span class="cp-label">班級</span>
+          <button type="button" class="cp-nav-btn" id="cpPrevBtn" onclick="pickerStepClass(-1)" title="上一班">◀</button>
+          <select id="cpClassSel" class="cp-cls-sel" onchange="pickerSelectClass(this.value)"></select>
+          <button type="button" class="cp-nav-btn" id="cpNextBtn" onclick="pickerStepClass(1)" title="下一班">▶</button>
         </div>
-        <div class="cp-field">
-          <span class="cp-label">學期</span>
-          <div class="cp-pills" id="cpSemPills"></div>
-        </div>
+        <button type="button" class="cp-toggle-btn" id="cpToggleBtn" onclick="pickerToggleDrawer('cp')">☰ 展開班級清單</button>
       </div>
-      <div class="cp-row">
-        <span class="cp-label">班級</span>
+      <div class="cp-empty" id="cpEmptyMsg" style="display:none">尚無班級資料</div>
+      <div class="cp-drawer" id="cpDrawer">
+        <div class="cp-drawer-head">
+          <input type="text" class="cp-search" id="cpSearch" placeholder="🔍 搜尋班級或科目…" oninput="pickerFilterClasses('cp', this.value)">
+          <span class="hint" style="margin:0" id="cpDrawerCount"></span>
+        </div>
         <div class="cp-pills" id="cpClassPills"></div>
       </div>
     </div>
 
     <div class="toolbar3">
       <div class="tb-group"><span class="tb-label">輸入</span>
+        <button class="btn-upload-primary" onclick="openUploadScores()" title="上傳段考或日常考查成績檔（可多班分頁）">⬆ 上傳成績檔 <span class="tb-hot-badge">常用</span></button>
         <button class="warn small" onclick="toggleQuick()" title="輸入「座號 分數」快速登分，適合依考卷順序登分">⚡ 快速登分</button>
         <button class="ghost small" onclick="toggleBatch()">📋 批次貼上</button>
-        <button class="blue small" onclick="openUploadScores()" title="上傳段考或日常考查成績檔（可多班分頁）">⬆ 上傳成績檔</button>
         <button class="ghost small" id="btnUndo" onclick="doUndo()" title="復原（Ctrl+Z）">↶ 復原</button>
         <button class="ghost small" id="btnRedo" onclick="doRedo()" title="重做（Ctrl+Y）">↷ 重做</button>
       </div>
@@ -1488,8 +1515,8 @@
     <div id="srScopeBox" style="display:none; margin-bottom:12px">
       <label>列印範圍</label>
       <div class="print-chk-group" style="margin-bottom:0">
-        <label><input type="radio" name="srScope" value="one" checked> 目前選取的班級</label>
-        <label><input type="radio" name="srScope" value="term"> 同一學年學期的所有班級（每班一份、各自分頁）<span class="hint" id="srTermCount"></span></label>
+        <label><input type="radio" name="srScope" value="term" checked> 同一學年學期的所有班級（每班一份、各自分頁）<span class="hint" id="srTermCount"></span></label>
+        <label><input type="radio" name="srScope" value="one"> 目前選取的班級</label>
       </div>
     </div>
     <label>列印內容</label>
@@ -1688,26 +1715,73 @@ function openTab(btn){
   if(btn.dataset.panel==='p-export'){ renderTSV(); fillStoreSummaryTag(); renderTrash(); renderStorageInfo(); renderSnapshots(); }
   if(btn.dataset.panel==='p-demo') renderDemoPage();
 }
-/* ═══════════════════ 三層班級選取器（成績管理頁、班級管理頁共用） ═══════════════════
-   兩頁的選取器顯示同一個狀態：目前班級 curKey 所在的學年、學期，任一頁選班都會同步更新成績表與名單。
-   按鈕的值放在 data-* 屬性（經 htmlEsc），由 this.dataset 取回；班名、學年含引號或 < 也不會出錯。 */
+/* ═══════════════════ 精簡班級選取器（成績管理頁、班級管理頁共用） ═══════════════════
+   兩頁顯示同一個狀態：目前班級 curKey 所在的學年、學期，任一頁切換都會同步更新。
+   預設僅顯示單行下拉列與「上一班／下一班」按鈕，避免多學年、多班級時畫面爆滿；
+   需要一次瀏覽或搜尋該學期全部班級時，可點「☰ 展開班級清單」開啟抽屜，選後自動收合。 */
 const CLASS_PICKERS = [
-  {year:'cpYearPills', sem:'cpSemPills', cls:'cpClassPills'},   // 成績管理
-  {year:'cmYearPills', sem:'cmSemPills', cls:'cmClassPills'}    // 班級管理
+  {prefix:'cp', year:'cpYearSel', sem:'cpSemSel', cls:'cpClassSel', prev:'cpPrevBtn', next:'cpNextBtn', toggle:'cpToggleBtn', drawer:'cpDrawer', search:'cpSearch', pills:'cpClassPills', count:'cpDrawerCount', empty:'cpEmptyMsg'},
+  {prefix:'cm', year:'cmYearSel', sem:'cmSemSel', cls:'cmClassSel', prev:'cmPrevBtn', next:'cmNextBtn', toggle:'cmToggleBtn', drawer:'cmDrawer', search:'cmSearch', pills:'cmClassPills', count:'cmDrawerCount', empty:'cmEmptyMsg'}
 ];
 let _pickYear = null, _pickSem = null;   // 選取器目前顯示的學年／學期
+const _pickerQuery = { cp:'', cm:'' };
 function pickerYears(){ return [...new Set(Object.keys(classes).map(k=>classes[k].schoolYear))].sort((a,b)=>+b-+a); }
 function pickerSems(y){ return [...new Set(Object.keys(classes).filter(k=>classes[k].schoolYear===y).map(k=>classes[k].semester))].sort((a,b)=>+b-+a); }
 function pickerTermKeys(y, s){
   return Object.keys(classes).filter(k=>classes[k].schoolYear===y && classes[k].semester===s)
     .sort((a,b)=>classes[a].className.localeCompare(classes[b].className));
 }
+function pickerClassLabel(c, withCount){
+  const base = `${c.className}${c.subject ? '・' + c.subject : ''}`;
+  return withCount ? `${base}（${(c.students||[]).length}人）` : base;
+}
+function pickerCloseDrawers(){
+  CLASS_PICKERS.forEach(p=>{
+    const dr = document.getElementById(p.drawer);
+    const btn = document.getElementById(p.toggle);
+    if(dr) dr.classList.remove('open');
+    if(btn){ btn.classList.remove('open'); btn.textContent = '☰ 展開班級清單'; }
+  });
+}
+function pickerToggleDrawer(prefix){
+  const p = CLASS_PICKERS.find(x=>x.prefix===prefix); if(!p) return;
+  const dr = document.getElementById(p.drawer), btn = document.getElementById(p.toggle);
+  if(!dr || !btn) return;
+  const willOpen = !dr.classList.contains('open');
+  dr.classList.toggle('open', willOpen);
+  btn.classList.toggle('open', willOpen);
+  btn.textContent = willOpen ? '✕ 收合清單' : '☰ 展開班級清單';
+  if(willOpen){
+    const inp = document.getElementById(p.search);
+    if(inp) setTimeout(()=>inp.focus(), 20);
+  }
+}
+function pickerFilterClasses(prefix, query){
+  _pickerQuery[prefix] = String(query || '').trim().toLowerCase();
+  const p = CLASS_PICKERS.find(x=>x.prefix===prefix); if(!p) return;
+  const ks = (_pickYear && _pickSem) ? pickerTermKeys(_pickYear, _pickSem) : [];
+  renderPickerDrawerPills(p, ks);
+}
+function renderPickerDrawerPills(p, ks){
+  const pillsEl = document.getElementById(p.pills);
+  const countEl = document.getElementById(p.count);
+  if(!pillsEl) return;
+  const q = _pickerQuery[p.prefix] || '';
+  const shown = q ? ks.filter(k=>pickerClassLabel(classes[k], false).toLowerCase().includes(q)) : ks;
+  if(countEl) countEl.textContent = ks.length ? (q ? `符合 ${shown.length} / ${ks.length} 班` : `共 ${ks.length} 班`) : '';
+  if(!ks.length){ pillsEl.innerHTML = '<span class="cp-empty">此學年學期尚無班級</span>'; return; }
+  if(!shown.length){ pillsEl.innerHTML = '<span class="cp-empty">沒有符合搜尋關鍵字的班級</span>'; return; }
+  pillsEl.innerHTML = shown.map(k=>{
+    const c = classes[k];
+    return `<button type="button" class="cp-pill ${k===curKey?'selected':''}" data-key="${htmlEsc(k)}" onclick="pickerSelectClass(this.dataset.key)">${htmlEsc(pickerClassLabel(c, false))}</button>`;
+  }).join('');
+}
 // 依 curKey 同步學年／學期並重繪兩個選取器；curKey 無效時預設最新學年、最新學期的第一個班
 function refreshClassPickers(){
   const n = Object.keys(classes).length;
   const summary = document.getElementById('classMgrSummary');
   if(summary) summary.textContent = n ? `共 ${n} 個班級` : '';
-  if(!n){ _pickYear = _pickSem = null; renderClassPickers(); return; }
+  if(!n){ _pickYear = _pickSem = null; pickerCloseDrawers(); renderClassPickers(); return; }
   if(curKey && classes[curKey]){
     _pickYear = classes[curKey].schoolYear;
     _pickSem  = classes[curKey].semester;
@@ -1720,34 +1794,66 @@ function refreshClassPickers(){
   renderClassPickers();
 }
 function renderClassPickers(){
-  const has = Object.keys(classes).length > 0;
+  const keys = Object.keys(classes);
+  const has = keys.length > 0;
   const years = has ? pickerYears() : [];
+  if(years.length && !years.includes(_pickYear)) _pickYear = years[0];
   const sems = (has && _pickYear) ? pickerSems(_pickYear) : [];
   if(sems.length && !sems.includes(_pickSem)) _pickSem = sems[0];
   const ks = (has && _pickYear && _pickSem) ? pickerTermKeys(_pickYear, _pickSem) : [];
   const SEM_LABEL = {1:'第一學期', 2:'第二學期'};
-  const yearHtml = years.map(y=>`<button class="cp-pill ${y===_pickYear?'selected':''}" data-year="${htmlEsc(y)}" onclick="pickerSelectYear(this.dataset.year)">${htmlEsc(y)} 學年</button>`).join('');
-  const semHtml = !_pickYear ? '<span class="cp-empty">請先選擇學年</span>'
-    : sems.map(s=>`<button class="cp-pill ${s===_pickSem?'selected':''}" data-sem="${htmlEsc(s)}" onclick="pickerSelectSem(this.dataset.sem)">${htmlEsc(SEM_LABEL[s]||'第'+s+'學期')}</button>`).join('');
-  const clsHtml = (!_pickYear || !_pickSem) ? '<span class="cp-empty">請先選擇學年和學期</span>'
-    : !ks.length ? '<span class="cp-empty">此學年學期尚無班級</span>'
-    : ks.map(k=>{
-        const c = classes[k];
-        return `<button class="cp-pill ${k===curKey?'selected':''}" data-key="${htmlEsc(k)}" onclick="pickerSelectClass(this.dataset.key)">${htmlEsc(c.className)}${c.subject?' ・'+htmlEsc(c.subject):''}</button>`;
-      }).join('');
+
+  const yearCount = y => keys.filter(k=>classes[k].schoolYear===y).length;
+  const semCount  = s => keys.filter(k=>classes[k].schoolYear===_pickYear && classes[k].semester===s).length;
+
+  const yearOpts = has
+    ? years.map(y=>`<option value="${htmlEsc(y)}">${htmlEsc(y)} 學年（${yearCount(y)}班）</option>`).join('')
+    : '<option value="">尚無學年</option>';
+  const semOpts = !has
+    ? '<option value="">尚無學期</option>'
+    : sems.map(s=>`<option value="${htmlEsc(s)}">${htmlEsc(SEM_LABEL[s]||'第'+s+'學期')}（${semCount(s)}班）</option>`).join('');
+  const clsOpts = !has
+    ? '<option value="">尚無班級</option>'
+    : !ks.length ? '<option value="">此學期無班級</option>'
+    : ks.map(k=>`<option value="${htmlEsc(k)}">${htmlEsc(pickerClassLabel(classes[k], true))}</option>`).join('');
+
+  const curIdx = ks.indexOf(curKey);
   CLASS_PICKERS.forEach(p=>{
-    const set = (id, html)=>{ const el = document.getElementById(id); if(el) el.innerHTML = has ? html : '<span class="cp-empty">尚無班級資料</span>'; };
-    set(p.year, yearHtml); set(p.sem, semHtml); set(p.cls, clsHtml);
+    const ySel = document.getElementById(p.year);
+    const sSel = document.getElementById(p.sem);
+    const cSel = document.getElementById(p.cls);
+    const prevBtn = document.getElementById(p.prev);
+    const nextBtn = document.getElementById(p.next);
+    const togBtn  = document.getElementById(p.toggle);
+    const emptyEl = document.getElementById(p.empty);
+    if(ySel){ ySel.innerHTML = yearOpts; ySel.disabled = !has; if(has && _pickYear) ySel.value = _pickYear; }
+    if(sSel){ sSel.innerHTML = semOpts; sSel.disabled = !has || !sems.length; if(has && _pickSem) sSel.value = _pickSem; }
+    if(cSel){ cSel.innerHTML = clsOpts; cSel.disabled = !has || !ks.length; if(has && curIdx>=0) cSel.value = curKey; }
+    if(prevBtn) prevBtn.disabled = !has || ks.length <= 1 || curIdx <= 0;
+    if(nextBtn) nextBtn.disabled = !has || ks.length <= 1 || curIdx < 0 || curIdx >= ks.length - 1;
+    if(togBtn)  togBtn.disabled  = !has || !ks.length;
+    if(emptyEl) emptyEl.style.display = has ? 'none' : '';
+    renderPickerDrawerPills(p, ks);
   });
+}
+function pickerStepClass(delta){
+  if(!_pickYear || !_pickSem) return;
+  const ks = pickerTermKeys(_pickYear, _pickSem);
+  if(ks.length <= 1) return;
+  const idx = ks.indexOf(curKey);
+  const nextIdx = idx < 0 ? 0 : Math.max(0, Math.min(ks.length - 1, idx + delta));
+  if(ks[nextIdx] && ks[nextIdx] !== curKey) pickerSelectClass(ks[nextIdx]);
 }
 // 選學年：自動切到該學年最新學期的第一個班
 function pickerSelectYear(y){
+  if(!y) return;
   _pickYear = y;
   _pickSem = pickerSems(y)[0] || null;
   pickerSwitchTo(_pickSem ? pickerTermKeys(y, _pickSem)[0] : null);
 }
 // 選學期：自動切到該學期的第一個班
 function pickerSelectSem(s){
+  if(!s) return;
   _pickSem = s;
   pickerSwitchTo(pickerTermKeys(_pickYear, s)[0]);
 }
@@ -1755,6 +1861,7 @@ function pickerSelectClass(key){
   if(!classes[key]) return;
   curKey = key;
   _pickYear = classes[key].schoolYear; _pickSem = classes[key].semester;
+  pickerCloseDrawers();
   renderTable(); renderClassPanel(); renderClassPickers();
 }
 function pickerSwitchTo(key){
@@ -4574,7 +4681,7 @@ function trackPersonalHtml(insts, common){
    區塊以 data-sec／data-sec-label 標記（可勾選不印）；學生姓名以 <span class="nm"> 標記（可遮蔽）。 */
 const SR_KIND = {'st-single':'單一班級', 'st-compare':'多班級比較', 'st-track':'長期追蹤'};
 const SR_TITLE = {'st-single':'成績統計分析報表', 'st-compare':'多班級成績比較分析報表', 'st-track':'班級長期追蹤分析報表'};
-const srUnchecked = {};   // 各子分頁上次取消勾選的區塊（本次開啟期間記住）
+const srUnchecked = { 'st-single': new Set(['gender', 'items']) };   // 各子分頁上次取消勾選的區塊（預設不勾男女分析與各項目分析，改由使用者自行挑選）
 let srTab = 'st-single';
 function activeStatTab(){ return document.querySelector('#p-stats .stat-panel.active')?.id || 'st-single'; }
 // 姓名遮蔽：王小明 → 王○明、陳一 → 陳○、歐陽小華 → 歐○○華
@@ -4709,7 +4816,7 @@ function openStatPrint(){
     `<label><input type="checkbox" value="${htmlEsc(s.key)}" ${off.has(s.key) ? '' : 'checked'}> ${htmlEsc(s.label)}</label>`).join('');
   const scopeBox = document.getElementById('srScopeBox');
   scopeBox.style.display = tab==='st-single' ? '' : 'none';
-  document.querySelector('input[name="srScope"][value="one"]').checked = true;
+  document.querySelector('input[name="srScope"][value="term"]').checked = true;
   const nTerm = document.getElementById('statClassSelect')?.options.length || 0;
   document.getElementById('srTermCount').textContent = `（共 ${nTerm} 班）`;
   const canCards = tab==='st-track' && !!(lastTrack && lastTrack.res && lastTrack.res.rows.length);
